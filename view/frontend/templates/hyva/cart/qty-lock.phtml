@@ -1,0 +1,48 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Hyvä cart page: shows free gift line items' qty as read-only, like the base module does on Luma.
+ * The server already ignores qty changes posted for a gift item; this is visual feedback only.
+ */
+declare(strict_types=1);
+
+/** @var \Mage2Expert\FreeGift\Block\Cart\FreeGift $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Hyva\Theme\ViewModel\HyvaCsp $hyvaCsp */
+
+if (!$block->isModuleActive()) {
+    return;
+}
+?>
+<script>
+    (() => {
+        const tooltip = '<?= $escaper->escapeJs(__('Free gift quantity cannot be changed.')) ?>';
+
+        const lockGiftQtyInputs = () => {
+            document.querySelectorAll('.cart.item.message.mage2expert-free-gift-badge').forEach((badge) => {
+                const parent = badge.parentElement;
+                const row = parent && parent.closest('article, tbody.cart.item, tr.item-info');
+                const qtyInput = row && row.querySelector('input.qty, input[data-role="cart-item-qty"]');
+                if (!qtyInput || qtyInput.readOnly) {
+                    return;
+                }
+                <?php /* readonly (not disabled) so the cart form still posts the unchanged qty */ ?>
+                qtyInput.readOnly = true;
+                qtyInput.tabIndex = -1;
+                qtyInput.setAttribute('aria-readonly', 'true');
+                qtyInput.classList.add('mage2expert-freegift-locked-qty');
+                qtyInput.title = tooltip;
+            });
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', lockGiftQtyInputs, { once: true });
+        } else {
+            lockGiftQtyInputs();
+        }
+        <?php /* Hyvä re-renders the cart after AJAX updates and then reloads the section data */ ?>
+        window.addEventListener('private-content-loaded', () => window.setTimeout(lockGiftQtyInputs, 0));
+    })();
+</script>
+<?php $hyvaCsp->registerInlineScript() ?>

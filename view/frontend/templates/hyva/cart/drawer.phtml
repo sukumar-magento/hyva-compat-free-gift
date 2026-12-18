@@ -1,0 +1,101 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Hyvä cart drawer: free gift progress messages (from the "cart" section data, see
+ * Plugin\AddProgressToCartSection) and a badge on gift line items, replacing the base module's
+ * Luma mini cart template and knockout item template. Rendered inside Hyvä's initCartDrawer
+ * component (container cart-drawer.items.before).
+ */
+declare(strict_types=1);
+
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Hyva\Theme\ViewModel\HyvaCsp $hyvaCsp */
+?>
+<script>
+    (() => {
+        const originalInitCartDrawer = window.initCartDrawer;
+        if (typeof originalInitCartDrawer !== 'function') {
+            return;
+        }
+
+        const BADGE_CLASS = 'mage2expert-freegift-minicart-badge';
+
+        const createBadge = (item) => {
+            const badge = document.createElement('span');
+            badge.className = BADGE_CLASS;
+            if (item.gift_badge_image_url) {
+                badge.classList.add(BADGE_CLASS + '--has-image');
+                const icon = document.createElement('img');
+                icon.className = BADGE_CLASS + '__icon';
+                icon.src = item.gift_badge_image_url;
+                icon.alt = '';
+                icon.width = 14;
+                icon.height = 14;
+                badge.appendChild(icon);
+            }
+            const label = document.createElement('span');
+            label.textContent = item.gift_label_text || '';
+            badge.appendChild(label);
+
+            return badge;
+        };
+
+        const decorateItems = (root) => {
+            if (!root || !window.Alpine) {
+                return;
+            }
+            root.querySelectorAll('template[x-for="item in cartItems"]').forEach((template) => {
+                Array.from(template.parentElement.children).forEach((row) => {
+                    if (row === template) {
+                        return;
+                    }
+                    row.querySelectorAll('.' + BADGE_CLASS).forEach((badge) => badge.remove());
+
+                    const item = window.Alpine.$data(row).item;
+                    if (!item || !item.is_gift_item) {
+                        delete row.dataset.mage2expertFreegiftItem;
+                        return;
+                    }
+                    row.dataset.mage2expertFreegiftItem = '1';
+
+                    const name = row.querySelector('[x-text="item.product_name"]');
+                    const nameLine = name && name.closest('p');
+                    const badge = createBadge(item);
+                    if (nameLine && nameLine.parentElement) {
+                        nameLine.parentElement.after(badge);
+                    } else {
+                        row.appendChild(badge);
+                    }
+                });
+            });
+        };
+
+        window.initCartDrawer = function () {
+            const component = originalInitCartDrawer.apply(this, arguments);
+            const originalSetCartItems = component.setCartItems;
+
+            component.mage2expertFreeGiftProgress = [];
+            component.mage2expertFreeGiftHasProgress = false;
+            component.setCartItems = function () {
+                originalSetCartItems.apply(this, arguments);
+
+                const progress = Array.isArray(this.cart.mage2expert_freegift) ? this.cart.mage2expert_freegift : [];
+                this.mage2expertFreeGiftProgress = progress;
+                this.mage2expertFreeGiftHasProgress = progress.length > 0;
+                this.$nextTick(() => decorateItems(this.$root));
+            };
+
+            return component;
+        };
+    })();
+</script>
+<?php $hyvaCsp->registerInlineScript() ?>
+<template x-if="mage2expertFreeGiftHasProgress">
+    <div class="mage2expert-freegift-minicart mx-1 mb-2 rounded-lg bg-gray-50 px-3 py-2 text-sm" role="status">
+        <template x-for="message in mage2expertFreeGiftProgress">
+            <p class="mage2expert-freegift-minicart__progress font-semibold" x-text="message.text"></p>
+        </template>
+    </div>
+</template>

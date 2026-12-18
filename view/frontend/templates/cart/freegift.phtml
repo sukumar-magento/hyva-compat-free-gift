@@ -1,0 +1,46 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Hyvä version of Mage2Expert_FreeGift::cart/freegift.phtml (progress towards the next free gift).
+ * The gift line item qty lock lives in hyva/cart/qty-lock.phtml, outside #maincontent, because Hyvä
+ * replaces the cart content after AJAX updates.
+ */
+declare(strict_types=1);
+
+/** @var \Mage2Expert\FreeGift\Block\Cart\FreeGift $block */
+/** @var \Magento\Framework\Escaper $escaper */
+
+$giftRules = $block->getGiftRules();
+$badgeImageUrl = $block->getBadgeImageUrl();
+?>
+<?php if ($block->isEnabled() && $giftRules): ?>
+    <?php foreach ($giftRules as $giftRule): ?>
+        <?php if (!$giftRule->isEligible() && $giftRule->getProgressBarText()): ?>
+            <?php $percent = max(0, min(100, (int)$giftRule->getProgressPercent())); ?>
+            <div class="mage2expert-freegift__rule mb-5 rounded-lg border border-gray-200 bg-white p-4"
+                 data-rule-id="<?= (int)$giftRule->getRuleId() ?>">
+                <p class="mage2expert-freegift__progress-text font-medium">
+                    <?= $escaper->escapeHtml($giftRule->getProgressBarText()) ?>
+                </p>
+                <div class="mage2expert-freegift__progress-bar mt-2 h-2.5 w-full overflow-hidden
+                            rounded-full bg-gray-200"
+                     role="progressbar"
+                     aria-valuemin="0"
+                     aria-valuemax="100"
+                     aria-valuenow="<?= /* @noEscape */ $percent ?>"
+                     aria-label="<?= $escaper->escapeHtmlAttr($giftRule->getProgressBarText()) ?>">
+                    <span class="mage2expert-freegift__progress-bar-fill block h-full rounded-full"
+                          style="width: <?= /* @noEscape */ $percent ?>%"></span>
+                </div>
+            </div>
+        <?php endif; ?>
+    <?php endforeach; ?>
+<?php endif; ?>
+<?php if ($badgeImageUrl): ?>
+    <style>
+        :root {
+            --mage2expert-freegift-badge-url: url('<?= $escaper->escapeUrl($badgeImageUrl) ?>');
+        }
+    </style>
+<?php endif; ?>

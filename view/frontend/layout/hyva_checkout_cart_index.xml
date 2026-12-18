@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <!-- Hyvä's cart has no checkout.cart.form sibling: show the progress above the cart instead -->
+        <move element="mage2expert.freegift.cart" destination="checkout.cart.container" before="-"/>
+        <!-- Outside #maincontent, which Hyvä replaces after AJAX cart updates -->
+        <referenceContainer name="before.body.end">
+            <block class="Mage2Expert\FreeGift\Block\Cart\FreeGift"
+                   name="mage2expert.freegift.hyva.qty_lock"
+                   template="Mage2Expert_HyvaCompatFreeGift::hyva/cart/qty-lock.phtml"/>
+        </referenceContainer>
+    </body>
+</page>

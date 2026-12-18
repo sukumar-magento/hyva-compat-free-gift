@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <!-- Luma mini cart only (Hyvä has no minicart.addons container): removed for clarity -->
+        <referenceBlock name="mage2expert.freegift.minicart" remove="true"/>
+        <referenceContainer name="cart-drawer.items.before">
+            <block name="mage2expert.freegift.hyva.drawer"
+                   template="Mage2Expert_HyvaCompatFreeGift::hyva/cart/drawer.phtml"
+                   ifconfig="mage2expert_freegift/general/active"/>
+        </referenceContainer>
+    </body>
+</page>
